@@ -5,7 +5,6 @@ type MessageContentProps = {
   onApprovalResponse?: (approvalId: string, approved: boolean) => void;
 };
 
-// The parts of each message are shown here.
 export function MessageContent({ message, onApprovalResponse }: MessageContentProps) {
   return message.parts.map((part, index) => {
     if (part.type === "text") {
@@ -13,15 +12,21 @@ export function MessageContent({ message, onApprovalResponse }: MessageContentPr
     }
     if (part.type === "tool-getOrderStatus") {
       if (part.state !== "output-available") {
-        return <p key={index} className="tool-note">Looking up order…</p>;
+        return (
+          <p key={index} className="tool-note">
+            Looking up order...
+          </p>
+        );
       }
+
       const output = part.output as { error?: string };
       return (
         <p key={index} className="tool-note">
-          {output.error ? "Order not found ✗" : "Order found ✓"}
+          {output.error ? "Order not found x" : "Order found ✓"}
         </p>
       );
     }
+
     if (part.type === "tool-refundOrder") {
       if (part.state === "approval-requested") {
         return (
@@ -43,10 +48,18 @@ export function MessageContent({ message, onApprovalResponse }: MessageContentPr
         );
       }
       if (part.state === "output-denied") {
-        return <p key={index} className="tool-note">Refund denied ✗</p>;
+        return (
+          <p key={index} className="tool-note">
+            Refund denied!
+          </p>
+        );
       }
-      if (part.state === "output-available") {
-        return <p key={index} className="tool-note">Refund done ✓</p>;
+      if (part.state === "input-available") {
+        return (
+          <p key={index} className="tool-note">
+            Refund done!
+          </p>
+        );
       }
     }
     return null;

@@ -1,18 +1,17 @@
+import { findOrder } from "@/lib/orders";
+import { google } from "@ai-sdk/google";
 import {
-  streamText,
   convertToModelMessages,
-  toUIMessageStream,
   createUIMessageStreamResponse,
-  tool,
   isStepCount,
+  streamText,
+  tool,
+  toUIMessageStream,
   type UIMessage,
 } from "ai";
-import { google } from "@ai-sdk/google";
-import { z } from "zod";
-import { findOrder } from "@/lib/orders";
+import z from "zod";
 
-// In a real app this comes from the logged-in user's session.
-const CURRENT_CUSTOMER_ID = "CUST-1";
+const CURRENT_CUSTOMER_ID = "CUST-2";
 
 export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
@@ -25,22 +24,24 @@ export async function POST(req: Request) {
     stopWhen: isStepCount(5),
     tools: {
       getOrderStatus: tool({
-        description: "Get the status of a Gadget Hub order by its order ID.",
+        description: "Get the status of a Gadget hub order by it's order ID.",
         inputSchema: z.object({
-          orderId: z.string().describe("The order ID, for example ORD-1042"),
+          orderId: z.string().describe("The order ID, for example ORD-5240"),
         }),
         execute: async ({ orderId }) => {
           const order = findOrder(orderId);
+
           if (!order || order.customerId !== CURRENT_CUSTOMER_ID) {
             return { error: "Order not found." };
           }
           return { item: order.item, status: order.status, eta: order.eta };
         },
       }),
+
       refundOrder: tool({
         description: "Refund a Gadget Hub order. Use it only when the customer asks for a refund.",
         inputSchema: z.object({
-          orderId: z.string().describe("The order ID to refund"),
+          orderId: z.string().describe("The order ID to refund."),
         }),
         execute: async ({ orderId }) => {
           const order = findOrder(orderId);
